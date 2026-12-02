@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vault | Private Notes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #0f172a; font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen p-4 flex flex-col items-center">
+
+    <div class="w-full max-w-md glass rounded-3xl p-6 shadow-2xl">
+        <header class="flex justify-between items-center mb-6">
+            <h1 class="text-xl font-bold tracking-tight">Vault</h1>
+            <div id="status" class="text-xs text-emerald-400">Secure</div>
+        </header>
+
+        <textarea 
+            id="noteInput" 
+            class="w-full h-64 bg-slate-900/50 rounded-2xl p-4 border border-slate-700 focus:outline-none focus:border-indigo-500 transition-all resize-none"
+            placeholder="Write your private thoughts here..."></textarea>
+
+        <div class="mt-6 grid grid-cols-2 gap-4">
+            <button onclick="saveNote()" class="bg-indigo-600 hover:bg-indigo-500 py-3 rounded-xl font-semibold transition-all active:scale-95">Save</button>
+            <button onclick="clearNote()" class="bg-slate-700 hover:bg-slate-600 py-3 rounded-xl font-semibold transition-all active:scale-95">Clear</button>
+        </div>
+    </div>
+
+    <script>
+        const noteInput = document.getElementById('noteInput');
+        const status = document.getElementById('status');
+
+        // Load data on startup
+        window.onload = () => {
+            const saved = localStorage.getItem('private_vault_data');
+            if (saved) noteInput.value = saved;
+        };
+
+        function saveNote() {
+            localStorage.setItem('private_vault_data', noteInput.value);
+            status.innerText = 'Saved!';
+            status.classList.replace('text-emerald-400', 'text-indigo-400');
+            
+            setTimeout(() => {
+                status.innerText = 'Secure';
+                status.classList.replace('text-indigo-400', 'text-emerald-400');
+            }, 2000);
+        }
+
+        function clearNote() {
+            if(confirm('Are you sure you want to wipe your vault?')) {
+                noteInput.value = '';
+                localStorage.removeItem('private_vault_data');
+                status.innerText = 'Cleared';
+            }
+        }
+
+        // Auto-save feature
+        noteInput.addEventListener('input', () => {
+            localStorage.setItem('private_vault_data', noteInput.value);
+        });
+    </script>
+</body>
+</html>
